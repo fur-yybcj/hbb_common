@@ -113,7 +113,7 @@ const CHARS: &[char] = &[
     'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
 ];
 
-pub const RENDEZVOUS_SERVERS: &[&str] = &["110.42.10.98"];
+pub const RENDEZVOUS_SERVERS: &[&str] = &["desk.rainyun.wiki"];
 pub const RS_PUB_KEY: &str = "UuFKim79a6krPq+VB36Brxw+swo+one9TzO1Ft0YSQU=";
 
 pub const RENDEZVOUS_PORT: i32 = 21116;
@@ -1069,6 +1069,11 @@ impl Config {
     }
 
     pub fn get_rendezvous_server() -> String {
+        if let Some(locked) = OVERWRITE_SETTINGS.read().unwrap().get("custom-rendezvous-server") {
+            if !locked.is_empty() {
+                return if locked.contains(':') { locked.clone() } else { format!("{locked}:{RENDEZVOUS_PORT}") };
+            }
+        }
         let mut rendezvous_server = EXE_RENDEZVOUS_SERVER.read().unwrap().clone();
         if rendezvous_server.is_empty() {
             rendezvous_server = Self::get_option("custom-rendezvous-server");
@@ -1092,6 +1097,9 @@ impl Config {
     }
 
     pub fn get_rendezvous_servers() -> Vec<String> {
+        if let Some(locked) = OVERWRITE_SETTINGS.read().unwrap().get("custom-rendezvous-server") {
+            if !locked.is_empty() { return vec![locked.clone()]; }
+        }
         let s = EXE_RENDEZVOUS_SERVER.read().unwrap().clone();
         if !s.is_empty() {
             return vec![s];
